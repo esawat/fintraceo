@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fintraceo – Track Every Financial Thread</title>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --brand-primary: #11426B; /* deep blue */
+      --brand-accent: #2E8FFF; /* sky blue */
+      --brand-success: #2BB673; /* emerald */
+      --gray-light: #F4F7FA;
+      --gray-dark: #444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      color: var(--gray-dark);
+      background: var(--gray-light);
+      line-height: 1.6;
+    }
+    header {
+      background: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+    .logo span {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--brand-primary);
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    .hero {
+      text-align: center;
+      padding: 3rem 0 4rem;
+    }
+    .hero h1 {
+      font-family: 'Inter', sans-serif;
+      font-size: 2.5rem;
+      color: var(--brand-primary);
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      font-size: 1.125rem;
+      margin-bottom: 2rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      background: var(--brand-accent);
+      color: #fff;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+    .btn:hover { background: #1875e6; }
+    .features {
+      display: grid;
+      gap: 2rem;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      margin: 3rem 0;
+    }
+    .feature-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .feature-card h3 {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      color: var(--brand-primary);
+    }
+    .feature-card p { font-size: 0.95rem; }
+
+    /* Calculator styles */
+    .calculator-section {
+      margin: 4rem 0 3rem;
+    }
+    .calculator-section h2 {
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 2rem;
+      color: var(--brand-primary);
+      margin-bottom: 2rem;
+    }
+    .calculator {
+      max-width: 600px;
+      width: 100%;
+      background: #fff;
+      border-radius: 12px;
+      padding: 2rem 2.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin: 0 auto;
+    }
+    .calculator label {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+      color: var(--brand-primary);
+    }
+    .calculator .input-row { margin-bottom: 1.25rem; }
+    .calculator .input-group { display: flex; gap: 0.75rem; align-items: center; }
+    .calculator input[type="number"],
+    .calculator select,
+    .calculator input[type="range"] {
+      flex: 1 1 120px;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .calculator input[type="range"] { cursor: pointer; }
+    .calculator .range-output { font-size: 0.95rem; font-weight: 600; min-width: 40px; text-align: center; }
+    .calculator button {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--brand-accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .calculator button:hover { opacity: 0.85; }
+    .calculator .result {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: #e8f4ff;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--brand-primary);
+      display: none;
+    }
+    #chartWrapper { margin-top: 2rem; display: none; }
+    canvas { max-height: 320px; }
+    /* tooltip */
+    .tooltip { position: relative; display: inline-block; cursor: pointer; color: var(--brand-success); font-weight: 700; }
+    .tooltip::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: 0.4rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+    .tooltip:hover::after { opacity: 1; }
+
+    .cta {
+      text-align: center;
+      background: var(--brand-primary);
+      color: #fff;
+      padding: 3rem 1rem;
+      border-radius: 8px;
+    }
+    .cta h2 { font-family: 'Inter', sans-serif; margin-bottom: 1rem; }
+    footer { text-align: center; font-size: 0.875rem; color: #666; padding: 2rem 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#" class="logo" aria-label="Fintraceo home">
+      <!-- Simple horizon arrow logo -->
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="16" cy="16" r="15" stroke="var(--brand-primary)" stroke-width="2" />
+        <path d="M8 18C10.5 14 13.5 12 16 12C18.5 12 21.5 14 24 18" stroke="var(--brand-success)" stroke-width="2" stroke-linecap="round" />
+        <path d="M21 15L24 18L21 21" stroke="var(--brand-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>Fintraceo</span>
+    </a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Track every financial thread</h1>
+      <p>The clean, compliant planning tool built for advisors who want clients to see the full picture—growth, risk and retirement readiness in one place.</p>
+      <a href="#calculator" class="btn">Try the calculator</a>
+    </section>
+
+    <section class="features">
+      <div class="feature-card">
+        <h3>Compound Growth</h3>
+        <p>Model one‑time or recurring deposits, variable rates and inflation to show clients exactly how small tweaks change long‑term outcomes.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Retirement Timeline</h3>
+        <p>Instantly project “Can I retire at 55?” scenarios with Monte Carlo confidence bands that are easy to explain.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Compliance Logs</h3>
+        <p>Every assumption, change and export is timestamped for seamless audits and CRM2 reporting.</p>
+      </div>
+    </section>
+
+    <!-- Calculator Section -->
+    <section id="calculator" class="calculator-section">
+      <h2>Compound Interest Calculator</h2>
+      <div class="calculator">
+        <h3 style="margin-top:0;margin-bottom:1.5rem;font-family:'Inter',sans-serif;font-size:1.25rem;color:var(--brand-primary);text-align:center">Find out how your investment will grow over time.</h3>
+        <!-- Initial Investment -->
+        <div class="input-row">
+          <label>
+            Initial investment:
+            <span class="tooltip" data-tip="Starting lump‑sum amount you invest.">?</span>
+          </label>
+          <div class="input-group">
+            <span>$</span>
+            <input id="principal" type="number" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+        <!-- Regular addition -->
+        <div class="input-row">
+          <label>
+            Regular addition:
+            <span class="tooltip" data-tip="Amount you plan to add every contribution period.">?</span>
+          </label>
+          <div class="input-group">
+            <span>$</span>
+            <input id="addition" type="number" min="0" step="0.01" value="0" />
+            <select id="addition-frequency">
+              <option value="52">Weekly</option>
+              <option value="26">Bi‑Weekly</option>
+              <option value="12">Monthly</option>
+              <option value="1">Annually</option>
+            </select>
+          </div>
+        </div>
+        <!-- Interest rate -->
+        <div class="input-row">
+          <label>
+            Interest rate:
+            <span class="tooltip" data-tip="Annual percentage yield.">?</span>
+          </label>
+          <div class="input-group">
+            <input id="rate" type="number" min="0" step="0.01" value="3.00" />
+            <span>%</span>
+          </div>
+        </div>
+        <!-- Compounding frequency -->
+        <div class="input-row">
+          <label>
+            Interest is compounded:
+            <span class="tooltip" data-tip="How often your interest is added to the balance.">?</span>
+          </label>
+          <select id="compound-frequency">
+            <option value="12">Monthly</option>
+            <option value="4">Quarterly</option>
+            <option value="2">Semi‑Annually</option>
+            <option value="1">Annually</option>
+          </select>
+        </div>
+        <!-- Time horizon -->
+        <div class="input-row">
+          <label>
+            Years to grow:
+            <span class="tooltip" data-tip="How many years the investment will stay invested.">?</span>
+          </label>
+          <div class="input-group">
+            <input id="years-slider" type="range" min="1" max="60" value="30" style="flex:1;" />
+            <span class="range-output" id="years-output">30</span>
+          </div>
+        </div>
+        <button id="calculate">CALCULATE</button>
+        <div class="result" id="result-box"></div>
+        <div id="chartWrapper"><canvas id="growthChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="cta" id="contact">
+      <h2>Ready to see Fintraceo in action?</h2>
+      <p>Email <a href="mailto:info@fintraceo.com" style="color:#fff;text-decoration:underline;">info@fintraceo.com</a> or call 1-800-555-0199 and we will set up your live walkthrough.</p>
+      <a href="mailto:info@fintraceo.com" class="btn" style="margin-top:1rem;">Book my session</a>
+    </section>
+  </main>
+
+  <footer>
+    © 2025 Fintraceo Inc. • Winnipeg, MB, Canada • Privacy • Terms
+  </footer>
+
+  <!-- Calculator Script -->
+  <script>
+    const principalInput = document.getElementById("principal");
+    const additionInput = document.getElementById("addition");
+    const additionFreqSelect = document.getElementById("addition-frequency");
+    const rateInput = document.getElementById("rate");
+    const compoundFreqSelect = document.getElementById("compound-frequency");
+    const yearsSlider = document.getElementById("years-slider");
+    const yearsOutput = document.getElementById("years-output");
+    const calculateBtn = document.getElementById("calculate");
+    const resultBox = document.getElementById("result-box");
+    const chartWrapper = document.getElementById("chartWrapper");
+    const ctx = document.getElementById("growthChart").getContext("2d");
+    let growthChart;
+
+    yearsSlider.addEventListener("input", () => {
+      yearsOutput.textContent = yearsSlider.value;
+    });
+
+    function futureValue(P, A, additionFreq, r, n, years) {
+      if (r === 0) {
+        return P + A * additionFreq * years;
+      }
+      const periodicRate = r / n;
+      const totalPeriods = n * years;
+      const contributionPerPeriod = (A * additionFreq) / n;
+      const fvPrincipal = P * Math.pow(1 + periodicRate, totalPeriods);
+      const fvContributions = contributionPerPeriod * (Math.pow(1 + periodicRate, totalPeriods) - 1) / periodicRate;
+      return fvPrincipal + fvContributions;
+    }
+
+    function calculate() {
+      const P = parseFloat(principalInput.value) || 0;
+      const A = parseFloat(additionInput.value) || 0;
+      const additionFreq = parseInt(additionFreqSelect.value, 10);
+      const r = (parseFloat(rateInput.value) || 0) / 100;
+      const n = parseInt(compoundFreqSelect.value, 10);
+      const t = parseInt(yearsSlider.value, 10);
+
+      const balances = [];
+      for (let yr = 0; yr <= t; yr++) {
+        balances.push(futureValue(P, A, additionFreq, r, n, yr));
+      }
+
+      const finalValue = balances[balances.length - 1];
+      const totalContributions = P + A * additionFreq * t;
+      const totalInterest = finalValue - totalContributions;
+
+      resultBox.style.display = "block";
+      resultBox.innerHTML = `Future value after <strong>${t} years</strong>: $${finalValue.toFixed(2)}<br>` +
+                            `Total interest earned: $${totalInterest.toFixed(2)}`;
+      renderChart(balances);
+    }
+
+    function renderChart(balances) {
+      const labels = balances.map((_, idx) => idx);
+      const data = {
+        labels,
+        datasets: [{ label: "Portfolio value ($)", data: balances, borderWidth: 2, fill: false, borderColor: "var(--brand-accent)" }],
+      };
+      if (growthChart) {
+        growthChart.data = data;
+        growthChart.update();
+      } else {
+        growthChart = new Chart(ctx, {
+          type: "line",
+          data,
+          options: {
+            responsive: true,
+            scales: {
+              x: { title: { display: true, text: "Years" } },
+              y: {
+                title: { display: true, text: "Balance ($)" },
+                ticks: { callback: (v) => "$" + v.toLocaleString() },
+              },
+            },
+          },
+        });
+      }
+      chartWrapper.style.display = "block";
+    }
+
+    calculateBtn.addEventListener("click", calculate);
+  </script>
+</body>
+</html>
